@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fleet Operations Analytics</title>
+<title>Fleet Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
@@ -52,9 +52,7 @@ body{
   height:100vh;
   overflow-y:auto;
 }
-.brand{font-size:20px;font-weight:800;margin:4px 10px 8px;letter-spacing:0.4px}
-.brand small{display:block;color:#9eb0ce;font-size:10px;font-weight:600;margin-top:5px;letter-spacing:1.4px}
-.navlabel{font-size:10px;color:#7f93b8;margin:26px 10px 10px;letter-spacing:1.6px;font-weight:700}
+.brand{font-size:20px;font-weight:800;margin:4px 10px 24px;letter-spacing:0.3px}
 
 /* Animated Sidebar Navigation Buttons */
 .navitem{
@@ -68,7 +66,7 @@ body{
   color:#cbd5e1;
   font-size:13px;
   font-weight:600;
-  margin:5px 0;
+  margin:6px 0;
   cursor:pointer;
   border:1px solid transparent;
   transition:
@@ -269,7 +267,6 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
   .layout{display:block}
   .sidebar{width:100%;height:auto;position:relative;padding:14px;display:flex;gap:8px;overflow:auto}
   .brand{min-width:140px;margin:auto 8px}
-  .brand small,.navlabel{display:none}
   .navitem{white-space:nowrap;margin:0;padding:10px 12px}
   .navitem:hover,.navitem.active{transform:translateY(-2px)}
   .main{padding:15px}
@@ -282,19 +279,17 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
 <body>
 <div class="layout">
 <aside class="sidebar">
-  <div class="brand">FLEET<span style="color:#38bdf8">IQ</span><small>OPERATIONS ANALYTICS</small></div>
-  <div class="navlabel">WORKSPACE</div>
-  <div class="navitem active" data-page="overview"><span class="ico">▦</span><span>Executive Overview</span></div>
+  <div class="brand">Fleet <span style="color:#38bdf8">Dashboard</span></div>
+  <div class="navitem active" data-page="dashboard"><span class="ico">▦</span><span>Dashboard</span></div>
   <div class="navitem" data-page="clients"><span class="ico">◉</span><span>Client Performance</span></div>
   <div class="navitem" data-page="branches"><span class="ico">▤</span><span>Branch Performance</span></div>
+  <div class="navitem" data-page="delays"><span class="ico">⚠</span><span>Delay Report</span></div>
   <div class="navitem" data-page="routes"><span class="ico">⇄</span><span>Route Performance</span></div>
-  <div class="navitem" data-page="drivers"><span class="ico">♙</span><span>Driver Delay Analysis</span></div>
-  <div class="navlabel">DATA</div>
-  <div class="navitem" data-page="records"><span class="ico">▥</span><span>Trip Records</span></div>
+  <div class="navitem" data-page="utilisation"><span class="ico">🚚</span><span>Vehicle Utilisation</span></div>
 </aside>
 <main class="main">
   <div class="top">
-    <div><h1 id="pageTitle">Executive Overview</h1><div class="subtitle">Fleet performance monitoring · Local browser dashboard</div></div>
+    <div><h1 id="pageTitle">Dashboard</h1><div class="subtitle">Fleet performance monitoring · Local browser dashboard</div></div>
     <div class="actions">
       <button class="btn light" onclick="document.getElementById('fileInput').click()">＋ Upload Excel Files</button>
       <button class="btn primary" onclick="exportExcel()">↓ Download Excel</button>
@@ -341,11 +336,15 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     </div>
   </section>
   <section id="recordsSection" class="card hidden">
-    <h3 class="section-title">Trip Records <span id="recordCount" style="color:#718096;font-weight:500"></span></h3>
-    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Trip ID</th><th>Client</th><th>Branch</th><th>Route</th><th>Driver</th><th>Planned</th><th>Actual</th><th>Delay (min)</th><th>Status</th></tr></thead><tbody id="recordsTable"></tbody></table></div>
+    <h3 class="section-title">Delay Report <span id="recordCount" style="color:#718096;font-weight:500"></span></h3>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Trip ID</th><th>Vehicle</th><th>Client</th><th>Branch</th><th>Route</th><th>Driver</th><th>Planned</th><th>Actual</th><th>Delay (min)</th><th>Reason</th></tr></thead><tbody id="recordsTable"></tbody></table></div>
+  </section>
+  <section id="utilisationSection" class="card hidden">
+    <h3 class="section-title">Vehicle Utilisation <span id="vehicleCount" style="color:#718096;font-weight:500"></span></h3>
+    <div class="tablewrap"><table><thead><tr><th>Vehicle Number</th><th>Total Trips</th><th>Completed</th><th>Delayed</th><th>On-Time %</th></tr></thead><tbody id="utilisationTable"></tbody></table></div>
   </section>
   <div class="note"><b>Excel column names:</b> Date, Client Name, Branch, Route, Trip ID, Vehicle Number, Driver Name, Planned Arrival, Actual Arrival, Trip Status, Delay Reason. Common variations such as Client, Driver, Planned Time and Actual Time are also recognised. If your sheet uses different headings, rename them to these standard headings for best results.<br><b>Delay rule:</b> a trip is delayed when Actual Arrival is later than Planned Arrival. The repeat-driver list includes drivers with more than 2 delayed trips. Trips missing either arrival time are excluded from on-time calculations.</div>
-  <div class="footer">FleetIQ · Data remains in this browser only · Free single-file prototype</div>
+  <div class="footer">Fleet Dashboard · Data remains in this browser only</div>
 </main>
 </div>
 <script>
@@ -355,7 +354,7 @@ const alias={
  branch:['branch','branch name','origin branch'],
  route:['route','route name','lane'],
  tripId:['trip id','tripid','consignment no','docket no','lr no'],
- vehicle:['vehicle number','vehicle no','vehicle','truck number'],
+ vehicle:['vehicle number','vehicle no','vehicle','truck number','lorry no'],
  driver:['driver','driver name','driver_name'],
  planned:['planned arrival','planned time','expected arrival','eta','plan arrival'],
  actual:['actual arrival','actual time','arrival time','ata','actual delivery'],
@@ -440,7 +439,15 @@ function render(){
  const routes=Object.entries(group(filtered,'route')).map(([name,rs])=>({name,total:rs.length,late:rs.filter(r=>r.isDelayed).length})).sort((a,b)=>b.late-a.late).slice(0,10);
  $('routeTable').innerHTML=routes.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.total}</td><td>${x.late}</td><td>${pct(x.late,x.total)}%</td></tr>`).join('')||'<tr><td colspan="4">No data</td></tr>';
  $('driverTable').innerHTML=repeat.slice(0,5).map(([name,rs],i)=>{const total=filtered.filter(r=>r.driver===name).length;return `<tr><td>${i+1}</td><td>${esc(name)}</td><td><span class="pill late">${rs.length}</span></td><td>${total}</td><td>${pct(rs.length,total)}%</td></tr>`}).join('')||'<tr><td colspan="5">No drivers with more than 2 delayed trips</td></tr>';
- $('recordCount').textContent=`(${filtered.length} records)`;$('recordsTable').innerHTML=filtered.slice(0,1000).map(r=>`<tr><td>${r.date?r.date.toLocaleDateString('en-IN'):'-'}</td><td>${esc(r.tripId||'-')}</td><td>${esc(r.client)}</td><td>${esc(r.branch)}</td><td>${esc(r.route)}</td><td>${esc(r.driver)}</td><td>${r.planned===null?'-':fmt(r.planned)}</td><td>${r.actual===null?'-':fmt(r.actual)}</td><td>${r.delay===null?'-':Math.round(r.delay)}</td><td><span class="pill ${r.isDelayed?'late':'ok'}">${r.isDelayed?'Delayed':r.isCompleted?'Completed':'Other'}</span></td></tr>`).join('');
+
+ // Delay Report Table
+ $('recordCount').textContent=`(${delayed.length} delayed trips)`;
+ $('recordsTable').innerHTML=delayed.slice(0,1000).map(r=>`<tr><td>${r.date?r.date.toLocaleDateString('en-IN'):'-'}</td><td>${esc(r.tripId||'-')}</td><td>${esc(r.vehicle||'-')}</td><td>${esc(r.client)}</td><td>${esc(r.branch)}</td><td>${esc(r.route)}</td><td>${esc(r.driver)}</td><td>${r.planned===null?'-':fmt(r.planned)}</td><td>${r.actual===null?'-':fmt(r.actual)}</td><td><span class="pill late">${r.delay===null?'-':Math.round(r.delay)} min</span></td><td>${esc(r.reason||'-')}</td></tr>`).join('')||'<tr><td colspan="11">No delayed trips in selected filters</td></tr>';
+
+ // Vehicle Utilisation Table
+ const vehs=Object.entries(group(filtered,'vehicle')).map(([name,rs])=>({name:name||'Unassigned',total:rs.length,comp:rs.filter(r=>r.isCompleted).length,late:rs.filter(r=>r.isDelayed).length})).sort((a,b)=>b.total-a.total);
+ $('vehicleCount').textContent=`(${vehs.length} vehicles)`;
+ $('utilisationTable').innerHTML=vehs.map(v=>{const onTime=Math.max(0,v.total-v.late);return `<tr><td><b>${esc(v.name)}</b></td><td>${v.total}</td><td>${v.comp}</td><td>${v.late}</td><td><span class="pill ${pct(onTime,v.total)>=80?'ok':'late'}">${pct(onTime,v.total)}%</span></td></tr>`}).join('')||'<tr><td colspan="5">No vehicle data</td></tr>';
 }
 function fmt(n){return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}
 function exportExcel(){if(!filtered.length){alert('No data to export. Upload an Excel file first.');return}const data=filtered.map(r=>({'Date':r.date?.toLocaleDateString('en-IN')||'','Trip ID':r.tripId,'Client Name':r.client,'Branch':r.branch,'Route':r.route,'Vehicle Number':r.vehicle,'Driver Name':r.driver,'Planned Arrival':r.planned===null?'':fmt(r.planned),'Actual Arrival':r.actual===null?'':fmt(r.actual),'Delay Minutes':r.delay??'','Trip Status':r.status,'Delay Reason':r.reason}));const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Fleet Data');XLSX.writeFile(wb,'Fleet_Operations_Filtered.xlsx')}
@@ -453,7 +460,6 @@ function triggerAnim(el){
 }
 
 document.querySelectorAll('.navitem[data-page]').forEach(el=>el.addEventListener('click',e=>{
- // Ripple effect on sidebar button
  const rect=el.getBoundingClientRect();
  const ripple=document.createElement('span');
  const size=Math.max(rect.width,rect.height);
@@ -466,14 +472,25 @@ document.querySelectorAll('.navitem[data-page]').forEach(el=>el.addEventListener
 
  document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));
  el.classList.add('active');
- const page=el.dataset.page,records=page==='records';
- $('dashboard').classList.toggle('hidden',records);
- $('recordsSection').classList.toggle('hidden',!records);
- $('pageTitle').textContent=({overview:'Executive Overview',clients:'Client Performance',branches:'Branch Performance',routes:'Route Performance',drivers:'Driver Delay Analysis',records:'Trip Records'})[page];
- if(!records){const titles={clients:'Client Performance · Compare clients in the filtered data',branches:'Branch Performance · Compare branches in the filtered data',routes:'Route Performance · Identify high-delay routes',drivers:'Driver Delay Analysis · Drivers with more than 2 delays'};if(titles[page])$('pageTitle').textContent=titles[page]}
+ const page=el.dataset.page;
+ const isDelay=page==='delays';
+ const isUtil=page==='utilisation';
+ $('dashboard').classList.toggle('hidden',isDelay||isUtil);
+ $('recordsSection').classList.toggle('hidden',!isDelay);
+ $('utilisationSection').classList.toggle('hidden',!isUtil);
+
+ const titles={
+  dashboard:'Dashboard',
+  clients:'Client Performance · Compare clients in the filtered data',
+  branches:'Branch Performance · Compare branches in the filtered data',
+  delays:'Delay Report',
+  routes:'Route Performance · Identify high-delay routes',
+  utilisation:'Vehicle Utilisation'
+ };
+ $('pageTitle').textContent=titles[page]||'Dashboard';
 
  triggerAnim($('pageTitle'));
- triggerAnim(records?$('recordsSection'):$('dashboard'));
+ triggerAnim(isDelay?$('recordsSection'):isUtil?$('utilisationSection'):$('dashboard'));
 }));
 loadLocal();refreshFilters();render();
 </script>

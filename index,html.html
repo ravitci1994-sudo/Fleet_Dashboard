@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet Operations Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --nav:rgba(13,22,43,0.78);
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --ink:#17233b;
+  --muted:#5c6c84;
+  --line:rgba(255,255,255,0.65);
+  --glass:rgba(255,255,255,0.62);
+  --glass-strong:rgba(255,255,255,0.78);
+  --shadow:0 12px 32px -12px rgba(23,35,59,0.16), inset 0 1px 0 rgba(255,255,255,0.85);
+  --red:#e5484d;
+  --green:#159a68;
+  --orange:#e58b22;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(96,165,250,0.34), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(167,139,250,0.28), transparent 40%),
+    radial-gradient(circle at 72% 88%, rgba(45,212,191,0.26), transparent 42%),
+    linear-gradient(135deg, #e8f0fe 0%, #f1f5fb 48%, #e6eef9 100%);
+  background-attachment:fixed;
+}
+.layout{display:flex;min-height:100vh}
+
+/* Frosted Glass Sidebar */
+.sidebar{
+  width:248px;
+  background:var(--nav);
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border-right:1px solid rgba(255,255,255,0.14);
+  box-shadow:8px 0 32px rgba(10,18,36,0.22);
+  color:#fff;
+  padding:24px 16px;
+  flex-shrink:0;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+}
+.brand{font-size:20px;font-weight:800;margin:4px 10px 8px;letter-spacing:0.4px}
+.brand small{display:block;color:#9eb0ce;font-size:10px;font-weight:600;margin-top:5px;letter-spacing:1.4px}
+.navlabel{font-size:10px;color:#7f93b8;margin:26px 10px 10px;letter-spacing:1.6px;font-weight:700}
+
+/* Animated Sidebar Navigation Buttons */
+.navitem{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:12px;
+  color:#cbd5e1;
+  font-size:13px;
+  font-weight:600;
+  margin:5px 0;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:
+    transform 0.24s cubic-bezier(0.22,1,0.36,1),
+    background 0.25s ease,
+    color 0.22s ease,
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+  user-select:none;
+}
+.navitem::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  width:4px;
+  height:0;
+  border-radius:0 6px 6px 0;
+  background:linear-gradient(180deg, #38bdf8, #818cf8);
+  transform:translateY(-50%);
+  transition:height 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.navitem .ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px;
+  font-size:14px;
+  transition:transform 0.28s cubic-bezier(0.22,1,0.36,1), color 0.25s ease;
+}
+.navitem:hover{
+  background:rgba(255,255,255,0.1);
+  border-color:rgba(255,255,255,0.14);
+  color:#fff;
+  transform:translateX(5px);
+}
+.navitem:hover .ico{
+  transform:scale(1.18) rotate(-4deg);
+  color:#60a5fa;
+}
+.navitem:active{
+  transform:translateX(3px) scale(0.96);
+}
+.navitem.active{
+  background:linear-gradient(135deg, rgba(37,99,235,0.88), rgba(6,182,212,0.72));
+  border-color:rgba(255,255,255,0.32);
+  color:#fff;
+  transform:translateX(6px);
+  box-shadow:0 10px 24px -8px rgba(37,99,235,0.68), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.navitem.active::before{
+  height:62%;
+}
+.navitem.active .ico{
+  transform:scale(1.15);
+  color:#fff;
+}
+
+/* Click Ripple Effect */
+.nav-ripple{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255,255,255,0.42);
+  transform:scale(0);
+  animation:rippleAnim 0.55s cubic-bezier(0.22,1,0.36,1) forwards;
+  pointer-events:none;
+}
+@keyframes rippleAnim{
+  to{transform:scale(4);opacity:0}
+}
+
+/* Smooth Content Switch Animation */
+@keyframes panelReveal{
+  0%{opacity:0;transform:translateY(12px) scale(0.992)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.page-animate{
+  animation:panelReveal 0.36s cubic-bezier(0.22,1,0.36,1);
+}
+
+.main{flex:1;min-width:0;padding:26px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:25px;margin:0 0 5px;letter-spacing:-0.3px}
+.subtitle{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+
+.btn{
+  border:1px solid rgba(255,255,255,0.5);
+  border-radius:10px;
+  padding:10px 15px;
+  font-weight:700;
+  font-size:12px;
+  cursor:pointer;
+  transition:transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(37,99,235,0.4)}
+.btn:active{transform:scale(0.97)}
+.primary{background:linear-gradient(135deg,#2563eb,#0284c7);color:white;border-color:rgba(255,255,255,0.28)}
+.light{background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);color:#1e40af;border-color:rgba(37,99,235,0.18)}
+.danger{background:rgba(255,235,238,0.78);color:#b4232b;border-color:rgba(229,72,77,0.22)}
+
+/* Glass Panels */
+.filters, .card, .uploadbox, .note{
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+
+.filters{
+  padding:15px;
+  border-radius:16px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(130px,1fr));
+  gap:10px;
+  margin-bottom:17px;
+}
+label{font-size:10px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px;letter-spacing:0.4px}
+select,input[type=date]{
+  width:100%;
+  padding:9px 10px;
+  border:1px solid rgba(148,163,184,0.35);
+  border-radius:9px;
+  background:var(--glass-strong);
+  color:var(--ink);
+  font-size:12px;
+  outline:none;
+  transition:border-color 0.2s ease, box-shadow 0.2s ease;
+}
+select:focus,input[type=date]:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,0.15);
+}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+.card{
+  border-radius:16px;
+  padding:17px;
+  min-width:0;
+  transition:transform 0.24s cubic-bezier(0.22,1,0.36,1), box-shadow 0.24s ease, background 0.24s ease;
+}
+.kpis .card:hover{
+  transform:translateY(-4px);
+  background:rgba(255,255,255,0.78);
+  box-shadow:0 18px 34px -14px rgba(37,99,235,0.22), inset 0 1px 0 rgba(255,255,255,0.95);
+}
+.kpi-title{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.4px}
+.kpi-value{font-size:27px;font-weight:800;margin:9px 0 4px}
+.kpi-note{font-size:10px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:14px}
+.section-title{font-size:14px;font-weight:800;margin:0 0 14px}
+.chartbox{height:260px;position:relative}
+.tablewrap{overflow:auto;max-height:390px;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+th{
+  text-align:left;
+  color:#475569;
+  background:rgba(241,245,249,0.85);
+  backdrop-filter:blur(8px);
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+td,th{padding:10px;border-bottom:1px solid rgba(203,213,225,0.55)}
+td{color:#1e293b}
+tbody tr:hover{background:rgba(37,99,235,0.06)}
+.pill{padding:4px 8px;border-radius:20px;font-weight:700;font-size:10px}
+.ok{background:rgba(21,154,104,0.14);color:#0f7651}
+.late{background:rgba(229,72,77,0.14);color:#c43e35}
+.note{font-size:11px;line-height:1.6;color:#475569;padding:13px 15px;border-radius:14px;margin-top:14px}
+.empty{padding:40px 15px;text-align:center;color:#718096;font-size:13px}
+.hidden{display:none!important}
+.uploadbox{
+  border:1px dashed rgba(37,99,235,0.42);
+  border-radius:15px;
+  padding:14px 16px;
+  margin-bottom:16px;
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.uploadbox strong{font-size:12px}
+.uploadbox p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.status{font-size:11px;color:var(--green);margin-top:6px;font-weight:600}
+.footer{font-size:10px;color:#64748b;text-align:right;padding:15px 2px}
+
+@media(max-width:900px){
+  .sidebar{width:205px}
+  .main{padding:20px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .layout{display:block}
+  .sidebar{width:100%;height:auto;position:relative;padding:14px;display:flex;gap:8px;overflow:auto}
+  .brand{min-width:140px;margin:auto 8px}
+  .brand small,.navlabel{display:none}
+  .navitem{white-space:nowrap;margin:0;padding:10px 12px}
+  .navitem:hover,.navitem.active{transform:translateY(-2px)}
+  .main{padding:15px}
+  .filters{grid-template-columns:repeat(2,1fr)}
+  .kpis{gap:8px}
+  .kpi-value{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">FLEET<span style="color:#38bdf8">IQ</span><small>OPERATIONS ANALYTICS</small></div>
+  <div class="navlabel">WORKSPACE</div>
+  <div class="navitem active" data-page="overview"><span class="ico">▦</span><span>Executive Overview</span></div>
+  <div class="navitem" data-page="clients"><span class="ico">◉</span><span>Client Performance</span></div>
+  <div class="navitem" data-page="branches"><span class="ico">▤</span><span>Branch Performance</span></div>
+  <div class="navitem" data-page="routes"><span class="ico">⇄</span><span>Route Performance</span></div>
+  <div class="navitem" data-page="drivers"><span class="ico">♙</span><span>Driver Delay Analysis</span></div>
+  <div class="navlabel">DATA</div>
+  <div class="navitem" data-page="records"><span class="ico">▥</span><span>Trip Records</span></div>
+</aside>
+<main class="main">
+  <div class="top">
+    <div><h1 id="pageTitle">Executive Overview</h1><div class="subtitle">Fleet performance monitoring · Local browser dashboard</div></div>
+    <div class="actions">
+      <button class="btn light" onclick="document.getElementById('fileInput').click()">＋ Upload Excel Files</button>
+      <button class="btn primary" onclick="exportExcel()">↓ Download Excel</button>
+    </div>
+  </div>
+  <div class="uploadbox">
+    <div><strong>Import multiple Excel / CSV files</strong><p>Files are combined in this browser. Re-importing a Trip ID updates that trip instead of creating a duplicate.</p><div id="uploadStatus" class="status">No file imported yet.</div></div>
+    <div><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" multiple style="max-width:240px"></div>
+  </div>
+  <div class="filters">
+    <div><label>FROM DATE</label><input type="date" id="fromDate"></div>
+    <div><label>TO DATE</label><input type="date" id="toDate"></div>
+    <div><label>CLIENT</label><select id="clientFilter"><option value="">All Clients</option></select></div>
+    <div><label>BRANCH</label><select id="branchFilter"><option value="">All Branches</option></select></div>
+    <div><label>ROUTE</label><select id="routeFilter"><option value="">All Routes</option></select></div>
+    <div><label>DRIVER</label><select id="driverFilter"><option value="">All Drivers</option></select></div>
+    <div style="display:flex;align-items:end"><button class="btn light" style="width:100%" onclick="resetFilters()">Reset Filters</button></div>
+    <div style="display:flex;align-items:end"><button class="btn danger" style="width:100%" onclick="clearData()">Clear All Data</button></div>
+  </div>
+  <section id="dashboard">
+    <div class="kpis">
+      <div class="card"><div class="kpi-title">TOTAL TRIPS</div><div class="kpi-value" id="totalTrips">0</div><div class="kpi-note">Trips in selected filters</div></div>
+      <div class="card"><div class="kpi-title">COMPLETED TRIPS</div><div class="kpi-value" id="completedTrips">0</div><div class="kpi-note">Status completed</div></div>
+      <div class="card"><div class="kpi-title">DELAYED TRIPS</div><div class="kpi-value" id="delayedTrips">0</div><div class="kpi-note">Actual arrival after planned</div></div>
+      <div class="card"><div class="kpi-title">ON-TIME RATE</div><div class="kpi-value" id="onTimeRate">0%</div><div class="kpi-note">Based on trips with arrival times</div></div>
+    </div>
+    <div class="kpis">
+      <div class="card"><div class="kpi-title">AVERAGE DELAY</div><div class="kpi-value" id="avgDelay">0 min</div><div class="kpi-note">Delayed trips only</div></div>
+      <div class="card"><div class="kpi-title">ACTIVE CLIENTS</div><div class="kpi-value" id="activeClients">0</div><div class="kpi-note">Unique clients in selection</div></div>
+      <div class="card"><div class="kpi-title">ACTIVE BRANCHES</div><div class="kpi-value" id="activeBranches">0</div><div class="kpi-note">Unique branches in selection</div></div>
+      <div class="card"><div class="kpi-title">REPEAT DELAY DRIVERS</div><div class="kpi-value" id="repeatDrivers">0</div><div class="kpi-note">More than 2 delayed trips</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 class="section-title">Trip Status Distribution</h3><div class="chartbox"><canvas id="statusChart"></canvas></div></div>
+      <div class="card"><h3 class="section-title">Daily Trip Trend</h3><div class="chartbox"><canvas id="trendChart"></canvas></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 class="section-title">Client Performance</h3><div class="chartbox"><canvas id="clientChart"></canvas></div></div>
+      <div class="card"><h3 class="section-title">Branch Performance</h3><div class="chartbox"><canvas id="branchChart"></canvas></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 class="section-title">Top 10 Delay Routes</h3><div class="tablewrap"><table><thead><tr><th>Route</th><th>Total Trips</th><th>Delayed</th><th>Delay %</th></tr></thead><tbody id="routeTable"></tbody></table></div></div>
+      <div class="card"><h3 class="section-title">Top 5 Repeat Delay Drivers (&gt;2)</h3><div class="tablewrap"><table><thead><tr><th>Rank</th><th>Driver</th><th>Delayed Trips</th><th>Total Trips</th><th>Delay %</th></tr></thead><tbody id="driverTable"></tbody></table></div></div>
+    </div>
+  </section>
+  <section id="recordsSection" class="card hidden">
+    <h3 class="section-title">Trip Records <span id="recordCount" style="color:#718096;font-weight:500"></span></h3>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Trip ID</th><th>Client</th><th>Branch</th><th>Route</th><th>Driver</th><th>Planned</th><th>Actual</th><th>Delay (min)</th><th>Status</th></tr></thead><tbody id="recordsTable"></tbody></table></div>
+  </section>
+  <div class="note"><b>Excel column names:</b> Date, Client Name, Branch, Route, Trip ID, Vehicle Number, Driver Name, Planned Arrival, Actual Arrival, Trip Status, Delay Reason. Common variations such as Client, Driver, Planned Time and Actual Time are also recognised. If your sheet uses different headings, rename them to these standard headings for best results.<br><b>Delay rule:</b> a trip is delayed when Actual Arrival is later than Planned Arrival. The repeat-driver list includes drivers with more than 2 delayed trips. Trips missing either arrival time are excluded from on-time calculations.</div>
+  <div class="footer">FleetIQ · Data remains in this browser only · Free single-file prototype</div>
+</main>
+</div>
+<script>
+const alias={
+ date:['date','trip date','dispatch date'],
+ client:['client','client name','customer','customer name'],
+ branch:['branch','branch name','origin branch'],
+ route:['route','route name','lane'],
+ tripId:['trip id','tripid','consignment no','docket no','lr no'],
+ vehicle:['vehicle number','vehicle no','vehicle','truck number'],
+ driver:['driver','driver name','driver_name'],
+ planned:['planned arrival','planned time','expected arrival','eta','plan arrival'],
+ actual:['actual arrival','actual time','arrival time','ata','actual delivery'],
+ status:['trip status','status'],
+ reason:['delay reason','reason','remarks']
+};
+let allRows=[],filtered=[],charts={};
+const $=id=>document.getElementById(id);
+function norm(s){return String(s??'').trim().toLowerCase().replace(/[_-]/g,' ').replace(/\s+/g,' ')}
+function getVal(row,key){const keys=Object.keys(row);const wanted=alias[key]||[];for(const a of wanted){const found=keys.find(k=>norm(k)===a);if(found!==undefined)return row[found]}return ''}
+function parseDate(v){
+ if(v instanceof Date&&!isNaN(v))return new Date(v.getFullYear(),v.getMonth(),v.getDate());
+ if(typeof v==='number'&&window.XLSX){const d=XLSX.SSF.parse_date_code(v);if(d)return new Date(d.y,d.m-1,d.d)}
+ if(!v)return null;let s=String(v).trim();let d=new Date(s);if(!isNaN(d))return new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ const m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])}return null
+}
+function parseTime(v){
+ if(v===null||v===undefined||v==='')return null;
+ if(typeof v==='number'){let mins=Math.round(v*1440);return mins%1440}
+ let s=String(v).trim().toLowerCase();let m=s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/);
+ if(!m)return null;let h=+m[1],min=+m[2];if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0;return h*60+min
+}
+function delayMinutes(r){
+ if(Number.isFinite(r.delay)&&r.delay!==null)return r.delay;
+ if(r.planned===null||r.actual===null)return null;
+ let diff=r.actual-r.planned;if(diff< -720)diff+=1440;if(diff>720)diff-=1440;return diff>0?diff:0
+}
+function cleanRows(raw){
+ return raw.map((x,i)=>{
+  const date=parseDate(getVal(x,'date')),planned=parseTime(getVal(x,'planned')),actual=parseTime(getVal(x,'actual'));
+  const r={date,client:String(getVal(x,'client')||'Unknown').trim(),branch:String(getVal(x,'branch')||'Unknown').trim(),route:String(getVal(x,'route')||'Unknown').trim(),tripId:String(getVal(x,'tripId')||'').trim(),vehicle:String(getVal(x,'vehicle')||'').trim(),driver:String(getVal(x,'driver')||'Unknown').trim(),planned,actual,status:String(getVal(x,'status')||'').trim(),reason:String(getVal(x,'reason')||'').trim(),delay:null,raw:x};
+  r.delay=delayMinutes(r);r.isDelayed=r.delay!==null&&r.delay>0;
+  r.isCompleted=/complete|delivered|closed/i.test(r.status);
+  return r;
+ }).filter(r=>r.date||r.tripId||r.client!=='Unknown'||r.route!=='Unknown');
+}
+function keyOf(r){return r.tripId?`ID:${r.tripId}`:`ROW:${r.date?.toISOString()||''}|${r.client}|${r.route}|${r.driver}|${r.planned}|${r.actual}`}
+$('fileInput').addEventListener('change',async e=>{
+ const files=[...e.target.files];if(!files.length)return;
+ let added=0,updated=0,errors=[];
+ for(const file of files){
+  try{
+   const buf=await file.arrayBuffer();let wb;
+   if(file.name.toLowerCase().endsWith('.csv')){const txt=new TextDecoder().decode(buf);wb=XLSX.read(txt,{type:'string'})}
+   else wb=XLSX.read(buf,{type:'array',cellDates:true});
+   const ws=wb.Sheets[wb.SheetNames[0]],raw=XLSX.utils.sheet_to_json(ws,{defval:''});
+   const rows=cleanRows(raw);for(const r of rows){const k=keyOf(r),idx=allRows.findIndex(a=>keyOf(a)===k);if(idx>=0){allRows[idx]=r;updated++}else{allRows.push(r);added++}}
+  }catch(err){errors.push(file.name)}
+ }
+ saveLocal();refreshFilters();render();
+ $('uploadStatus').textContent=`${files.length} file(s) processed · ${added} new rows · ${updated} updated${errors.length?' · Failed: '+errors.join(', '):''}`;
+ e.target.value='';
+});
+function saveLocal(){try{localStorage.setItem('fleetIQRows',JSON.stringify(allRows.map(r=>({...r,date:r.date?.toISOString()||null}))))}catch(e){$('uploadStatus').textContent+=' · Browser storage full; export your data as backup.'}}
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem('fleetIQRows')||'[]');allRows=x.map(r=>({...r,date:r.date?new Date(r.date):null}));allRows.forEach(r=>{r.delay=delayMinutes(r);r.isDelayed=r.delay!==null&&r.delay>0;r.isCompleted=/complete|delivered|closed/i.test(r.status)})}catch(e){allRows=[]}}
+function options(id,key,label){const sel=$(id),old=sel.value,vals=[...new Set(allRows.map(r=>r[key]).filter(v=>v&&v!=='Unknown'))].sort();sel.innerHTML=`<option value="">All ${label}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');sel.value=vals.includes(old)?old:''}
+function refreshFilters(){options('clientFilter','client','Clients');options('branchFilter','branch','Branches');options('routeFilter','route','Routes');options('driverFilter','driver','Drivers')}
+['fromDate','toDate','clientFilter','branchFilter','routeFilter','driverFilter'].forEach(id=>$(id).addEventListener('change',render));
+function resetFilters(){['fromDate','toDate','clientFilter','branchFilter','routeFilter','driverFilter'].forEach(id=>$(id).value='');render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function group(rows,key){const o={};rows.forEach(r=>{const k=r[key]||'Unknown';(o[k]??=[]).push(r)});return o}
+function pct(a,b){return b?Math.round(a/b*1000)/10:0}
+function set(id,v){$(id).textContent=v}
+function makeChart(id,type,data,opts={}){
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart($(id),{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},scales:type==='doughnut'?{}:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{beginAtZero:true,grid:{color:'rgba(148,163,184,0.2)'},ticks:{font:{size:9}}}},...opts}})
+}
+function render(){
+ const from=$('fromDate').value?new Date($('fromDate').value+'T00:00:00'):null,to=$('toDate').value?new Date($('toDate').value+'T23:59:59'):null;
+ filtered=allRows.filter(r=>(!from||!r.date||r.date>=from)&&(!to||!r.date||r.date<=to)&&(!$('clientFilter').value||r.client===$('clientFilter').value)&&(!$('branchFilter').value||r.branch===$('branchFilter').value)&&(!$('routeFilter').value||r.route===$('routeFilter').value)&&(!$('driverFilter').value||r.driver===$('driverFilter').value));
+ const dated=filtered.filter(r=>r.planned!==null&&r.actual!==null),delayed=filtered.filter(r=>r.isDelayed),completed=filtered.filter(r=>r.isCompleted),ontime=dated.filter(r=>!r.isDelayed);
+ const drivers=group(delayed,'driver'),repeat=Object.entries(drivers).filter(([k,v])=>v.length>2).sort((a,b)=>b[1].length-a[1].length);
+ set('totalTrips',filtered.length);set('completedTrips',completed.length);set('delayedTrips',delayed.length);set('onTimeRate',pct(ontime.length,dated.length)+'%');set('avgDelay',(delayed.length?Math.round(delayed.reduce((s,r)=>s+(r.delay||0),0)/delayed.length):0)+' min');set('activeClients',new Set(filtered.map(r=>r.client)).size);set('activeBranches',new Set(filtered.map(r=>r.branch)).size);set('repeatDrivers',repeat.length);
+ const status={Completed:completed.length,Delayed:delayed.length,Other:Math.max(0,filtered.length-completed.length-delayed.length)};
+ makeChart('statusChart','doughnut',{labels:Object.keys(status),datasets:[{data:Object.values(status),backgroundColor:['#159a68','#e5484d','#9aa8bd'],borderWidth:0}]});
+ const byDate=group(filtered.filter(r=>r.date),'date');const dates=Object.keys(byDate).sort((a,b)=>new Date(a)-new Date(b)).slice(-14);
+ makeChart('trendChart','line',{labels:dates.map(d=>new Date(d).toLocaleDateString()),datasets:[{label:'Trips',data:dates.map(d=>byDate[d].length),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.16)',tension:.35,fill:true}]});
+ const cg=group(filtered,'client'),clients=Object.entries(cg).sort((a,b)=>b[1].length-a[1].length).slice(0,8);
+ makeChart('clientChart','bar',{labels:clients.map(x=>x[0]),datasets:[{label:'On-time %',data:clients.map(x=>pct(x[1].filter(r=>r.planned!==null&&r.actual!==null&&!r.isDelayed).length,x[1].filter(r=>r.planned!==null&&r.actual!==null).length)),backgroundColor:'#2563eb',borderRadius:6}]},{indexAxis:'y',scales:{x:{beginAtZero:true,max:100}}});
+ const bg=group(filtered,'branch'),branches=Object.entries(bg).sort((a,b)=>b[1].length-a[1].length).slice(0,8);
+ makeChart('branchChart','bar',{labels:branches.map(x=>x[0]),datasets:[{label:'Trips',data:branches.map(x=>x[1].length),backgroundColor:'#0ea5a4',borderRadius:6}]},{indexAxis:'y'});
+ const routes=Object.entries(group(filtered,'route')).map(([name,rs])=>({name,total:rs.length,late:rs.filter(r=>r.isDelayed).length})).sort((a,b)=>b.late-a.late).slice(0,10);
+ $('routeTable').innerHTML=routes.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.total}</td><td>${x.late}</td><td>${pct(x.late,x.total)}%</td></tr>`).join('')||'<tr><td colspan="4">No data</td></tr>';
+ $('driverTable').innerHTML=repeat.slice(0,5).map(([name,rs],i)=>{const total=filtered.filter(r=>r.driver===name).length;return `<tr><td>${i+1}</td><td>${esc(name)}</td><td><span class="pill late">${rs.length}</span></td><td>${total}</td><td>${pct(rs.length,total)}%</td></tr>`}).join('')||'<tr><td colspan="5">No drivers with more than 2 delayed trips</td></tr>';
+ $('recordCount').textContent=`(${filtered.length} records)`;$('recordsTable').innerHTML=filtered.slice(0,1000).map(r=>`<tr><td>${r.date?r.date.toLocaleDateString('en-IN'):'-'}</td><td>${esc(r.tripId||'-')}</td><td>${esc(r.client)}</td><td>${esc(r.branch)}</td><td>${esc(r.route)}</td><td>${esc(r.driver)}</td><td>${r.planned===null?'-':fmt(r.planned)}</td><td>${r.actual===null?'-':fmt(r.actual)}</td><td>${r.delay===null?'-':Math.round(r.delay)}</td><td><span class="pill ${r.isDelayed?'late':'ok'}">${r.isDelayed?'Delayed':r.isCompleted?'Completed':'Other'}</span></td></tr>`).join('');
+}
+function fmt(n){return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}
+function exportExcel(){if(!filtered.length){alert('No data to export. Upload an Excel file first.');return}const data=filtered.map(r=>({'Date':r.date?.toLocaleDateString('en-IN')||'','Trip ID':r.tripId,'Client Name':r.client,'Branch':r.branch,'Route':r.route,'Vehicle Number':r.vehicle,'Driver Name':r.driver,'Planned Arrival':r.planned===null?'':fmt(r.planned),'Actual Arrival':r.actual===null?'':fmt(r.actual),'Delay Minutes':r.delay??'','Trip Status':r.status,'Delay Reason':r.reason}));const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Fleet Data');XLSX.writeFile(wb,'Fleet_Operations_Filtered.xlsx')}
+function clearData(){if(!confirm('Delete all imported fleet data from this browser? Download a backup first if needed.'))return;allRows=[];localStorage.removeItem('fleetIQRows');refreshFilters();render();$('uploadStatus').textContent='All data cleared.'}
+
+function triggerAnim(el){
+ el.classList.remove('page-animate');
+ void el.offsetWidth;
+ el.classList.add('page-animate');
+}
+
+document.querySelectorAll('.navitem[data-page]').forEach(el=>el.addEventListener('click',e=>{
+ // Ripple effect on sidebar button
+ const rect=el.getBoundingClientRect();
+ const ripple=document.createElement('span');
+ const size=Math.max(rect.width,rect.height);
+ ripple.className='nav-ripple';
+ ripple.style.width=ripple.style.height=size+'px';
+ ripple.style.left=(e.clientX-rect.left-size/2)+'px';
+ ripple.style.top=(e.clientY-rect.top-size/2)+'px';
+ el.appendChild(ripple);
+ setTimeout(()=>ripple.remove(),560);
+
+ document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));
+ el.classList.add('active');
+ const page=el.dataset.page,records=page==='records';
+ $('dashboard').classList.toggle('hidden',records);
+ $('recordsSection').classList.toggle('hidden',!records);
+ $('pageTitle').textContent=({overview:'Executive Overview',clients:'Client Performance',branches:'Branch Performance',routes:'Route Performance',drivers:'Driver Delay Analysis',records:'Trip Records'})[page];
+ if(!records){const titles={clients:'Client Performance · Compare clients in the filtered data',branches:'Branch Performance · Compare branches in the filtered data',routes:'Route Performance · Identify high-delay routes',drivers:'Driver Delay Analysis · Drivers with more than 2 delays'};if(titles[page])$('pageTitle').textContent=titles[page]}
+
+ triggerAnim($('pageTitle'));
+ triggerAnim(records?$('recordsSection'):$('dashboard'));
+}));
+loadLocal();refreshFilters();render();
+</script>
+</body>
+</html>

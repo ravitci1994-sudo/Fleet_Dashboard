@@ -7,16 +7,14 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
-  --nav:rgba(13,22,43,0.82);
+  --nav:rgba(13,22,43,0.84);
   --blue:#2563eb;
-  --cyan:#06b6d4;
-  --ink:#17233b;
-  --muted:#5c6c84;
-  --line:rgba(255,255,255,0.72);
-  --glass:rgba(255,255,255,0.65);
-  --glass-strong:rgba(255,255,255,0.84);
-  --shadow:0 10px 28px -12px rgba(23,35,59,0.16), inset 0 1px 0 rgba(255,255,255,0.9);
-  --red:#c43e35;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:rgba(255,255,255,0.82);
+  --glass:rgba(255,255,255,0.72);
+  --shadow:0 12px 32px -14px rgba(15,23,42,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+  --red:#dc2626;
   --green:#0f7651;
 }
 *{box-sizing:border-box}
@@ -26,9 +24,9 @@ body{
   color:var(--ink);
   min-height:100vh;
   background:
-    radial-gradient(circle at 12% 14%, rgba(96,165,250,0.34), transparent 38%),
-    radial-gradient(circle at 86% 18%, rgba(167,139,250,0.28), transparent 40%),
-    radial-gradient(circle at 72% 88%, rgba(45,212,191,0.26), transparent 42%),
+    radial-gradient(circle at 12% 14%, rgba(96,165,250,0.32), transparent 38%),
+    radial-gradient(circle at 86% 18%, rgba(167,139,250,0.26), transparent 40%),
+    radial-gradient(circle at 72% 88%, rgba(45,212,191,0.24), transparent 42%),
     linear-gradient(135deg, #e8f0fe 0%, #f1f5fb 48%, #e6eef9 100%);
   background-attachment:fixed;
 }
@@ -130,7 +128,7 @@ body{
 .page-animate{animation:panelReveal 0.36s cubic-bezier(0.22,1,0.36,1)}
 
 .main{flex:1;min-width:0;padding:24px 28px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
 h1{font-size:24px;margin:0;letter-spacing:-0.3px}
 .status-msg{font-size:11px;color:var(--green);font-weight:600;margin-top:4px;min-height:15px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -149,33 +147,35 @@ h1{font-size:24px;margin:0;letter-spacing:-0.3px}
 .primary{background:linear-gradient(135deg,#2563eb,#0284c7);color:white;border-color:rgba(255,255,255,0.28)}
 .danger{background:rgba(255,235,238,0.88);color:#b4232b;border-color:rgba(229,72,77,0.28)}
 
-/* Glass Table Cards */
+/* Clean Glass Card matching uploaded style */
 .card{
   background:var(--glass);
-  backdrop-filter:blur(18px) saturate(160%);
-  -webkit-backdrop-filter:blur(18px) saturate(160%);
-  border:1px solid var(--line);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1.5px solid var(--line);
   box-shadow:var(--shadow);
-  border-radius:16px;
-  padding:16px 18px;
+  border-radius:18px;
+  padding:20px 22px;
   min-width:0;
   transition:transform 0.22s ease, box-shadow 0.22s ease;
 }
 .card:hover{
   transform:translateY(-2px);
-  box-shadow:0 16px 30px -14px rgba(37,99,235,0.2), inset 0 1px 0 rgba(255,255,255,0.95);
+  box-shadow:0 18px 34px -16px rgba(37,99,235,0.22), inset 0 1px 0 rgba(255,255,255,0.98);
 }
 
+/* 2x2 Grid for 4 Boxes */
 .grid2{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:16px;
-  margin-bottom:16px;
+  gap:18px;
+  margin-bottom:18px;
 }
+
 .section-title{
-  font-size:13.5px;
+  font-size:15px;
   font-weight:800;
-  margin:0 0 12px;
+  margin:0 0 14px;
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -187,50 +187,60 @@ h1{font-size:24px;margin:0;letter-spacing:-0.3px}
   color:var(--muted);
 }
 
+/* Clean Borderless-style Table inside Glass Box */
 .tablewrap{
   overflow:auto;
-  max-height:300px;
-  border-radius:10px;
-  border:1px solid rgba(203,213,225,0.55);
-  background:rgba(255,255,255,0.55);
+  max-height:310px;
 }
-.tablewrap.tall{max-height:520px}
+.tablewrap.tall{max-height:540px}
 
 table{
   width:100%;
-  border-collapse:collapse;
-  font-size:12px;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:12.5px;
   white-space:nowrap;
 }
-th{
+thead th{
   text-align:left;
-  color:#334155;
-  background:rgba(226,232,240,0.88);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:0.3px;
+  color:#475569;
+  background:rgba(241,245,249,0.92);
+  font-size:12px;
+  font-weight:700;
+  padding:11px 13px;
   position:sticky;
   top:0;
   z-index:1;
 }
-td,th{
-  padding:9px 11px;
-  border-bottom:1px solid rgba(203,213,225,0.55);
-}
-td{color:#1e293b}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:rgba(37,99,235,0.06)}
-.num{text-align:center;font-variant-numeric:tabular-nums}
-.c-ok{color:var(--green);font-weight:700}
-.c-late{color:var(--red);font-weight:700}
-.c-blue{color:var(--blue);font-weight:800}
+thead th:first-child{border-radius:10px 0 0 10px}
+thead th:last-child{border-radius:0 10px 10px 0}
 
-.pill{padding:3px 8px;border-radius:20px;font-weight:800;font-size:10.5px;white-space:nowrap}
-.ok{background:rgba(21,154,104,0.14);color:var(--green)}
-.late{background:rgba(229,72,77,0.14);color:var(--red)}
+tbody td{
+  padding:12px 13px;
+  color:#1e293b;
+  border-bottom:1px solid rgba(203,213,225,0.45);
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(37,99,235,0.04)}
+
+/* Soft Pastel Pill Badges */
+.pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:28px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:11.5px;
+}
+.pill-red{background:rgba(239,68,68,0.13);color:#dc2626}
+.pill-green{background:rgba(16,185,129,0.14);color:#0f7651}
+.pill-blue{background:rgba(37,99,235,0.12);color:#1d4ed8}
+
 .hidden{display:none!important}
 
-@media(max-width:1024px){
+@media(max-width:1100px){
   .grid2{grid-template-columns:1fr}
 }
 @media(max-width:900px){
@@ -244,6 +254,7 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
   .navitem{white-space:nowrap;margin:0;padding:9px 12px}
   .navitem:hover,.navitem.active{transform:translateY(-2px)}
   .main{padding:14px}
+  .card{padding:16px}
 }
 </style>
 </head>
@@ -272,22 +283,20 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     </div>
   </div>
 
-  <!-- MAIN DASHBOARD: 6 Separate Boxes with Table Format -->
+  <!-- MAIN DASHBOARD: Total 4 Boxes in Clean Table Format -->
   <section id="dashboard">
-    <!-- Row 1: Box 1 (Overall Performance) & Box 2 (Client Wise) -->
     <div class="grid2">
+      <!-- Box 1: Overall Performance -->
       <div class="card">
         <h3 class="section-title">Overall Performance</h3>
         <div class="tablewrap">
           <table>
             <thead>
               <tr>
-                <th class="num">Total Trips</th>
-                <th class="num">On-Time</th>
-                <th class="num">On-Time %</th>
-                <th class="num">Delay</th>
-                <th class="num">Delay %</th>
-                <th class="num">Performance</th>
+                <th>#</th>
+                <th>Summary</th>
+                <th>Trips</th>
+                <th>Percentage</th>
               </tr>
             </thead>
             <tbody id="overallTable"></tbody>
@@ -295,18 +304,20 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
         </div>
       </div>
 
+      <!-- Box 2: Client Wise Performance -->
       <div class="card">
         <h3 class="section-title">Client Wise Performance <span class="badge-count" id="dashClientCount"></span></h3>
         <div class="tablewrap">
           <table>
             <thead>
               <tr>
+                <th>#</th>
                 <th>Client</th>
-                <th class="num">Total</th>
-                <th class="num">On-Time</th>
-                <th class="num">Delay</th>
-                <th class="num">Delay %</th>
-                <th class="num">Perf %</th>
+                <th>Total</th>
+                <th>On-Time</th>
+                <th>Delayed</th>
+                <th>On-Time %</th>
+                <th>Delay %</th>
               </tr>
             </thead>
             <tbody id="dashClientTable"></tbody>
@@ -315,20 +326,21 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
       </div>
     </div>
 
-    <!-- Row 2: Box 3 (Branch Wise) & Box 4 (Foreman Performance) -->
     <div class="grid2">
+      <!-- Box 3: Branch Wise Performance -->
       <div class="card">
         <h3 class="section-title">Branch Wise Performance <span class="badge-count" id="dashBranchCount"></span></h3>
         <div class="tablewrap">
           <table>
             <thead>
               <tr>
+                <th>#</th>
                 <th>Branch</th>
-                <th class="num">Total</th>
-                <th class="num">On-Time</th>
-                <th class="num">Delay</th>
-                <th class="num">Delay %</th>
-                <th class="num">Perf %</th>
+                <th>Total</th>
+                <th>On-Time</th>
+                <th>Delayed</th>
+                <th>On-Time %</th>
+                <th>Delay %</th>
               </tr>
             </thead>
             <tbody id="dashBranchTable"></tbody>
@@ -336,64 +348,23 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
         </div>
       </div>
 
+      <!-- Box 4: Foreman Wise Performance -->
       <div class="card">
-        <h3 class="section-title">Foreman Performance <span class="badge-count" id="dashForemanCount"></span></h3>
+        <h3 class="section-title">Foreman Wise Performance <span class="badge-count" id="dashForemanCount"></span></h3>
         <div class="tablewrap">
           <table>
             <thead>
               <tr>
+                <th>#</th>
                 <th>Foreman</th>
-                <th class="num">Total</th>
-                <th class="num">On-Time</th>
-                <th class="num">Delay</th>
-                <th class="num">Delay %</th>
-                <th class="num">Perf %</th>
+                <th>Total</th>
+                <th>On-Time</th>
+                <th>Delayed</th>
+                <th>On-Time %</th>
+                <th>Delay %</th>
               </tr>
             </thead>
             <tbody id="dashForemanTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Row 3: Box 5 (Top 5 Delay Vehicle) & Box 6 (Top 3 Delay Route) -->
-    <div class="grid2">
-      <div class="card">
-        <h3 class="section-title">Top 5 Delay Vehicle</h3>
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Vehicle No</th>
-                <th class="num">Total</th>
-                <th class="num">On-Time</th>
-                <th class="num">Delay</th>
-                <th class="num">Delay %</th>
-                <th class="num">Perf %</th>
-              </tr>
-            </thead>
-            <tbody id="topVehicleTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 class="section-title">Top 3 Delay Route</h3>
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Route</th>
-                <th class="num">Total</th>
-                <th class="num">On-Time</th>
-                <th class="num">Delay</th>
-                <th class="num">Delay %</th>
-                <th class="num">Perf %</th>
-              </tr>
-            </thead>
-            <tbody id="topRouteTable"></tbody>
           </table>
         </div>
       </div>
@@ -405,7 +376,7 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     <h3 class="section-title">Client Performance <span class="badge-count" id="clientCount"></span></h3>
     <div class="tablewrap tall">
       <table>
-        <thead><tr><th>Client</th><th class="num">Total Trips</th><th class="num">On-Time</th><th class="num">On-Time %</th><th class="num">Delay</th><th class="num">Delay %</th><th class="num">Performance</th></tr></thead>
+        <thead><tr><th>#</th><th>Client</th><th>Total</th><th>On-Time</th><th>Delayed</th><th>On-Time %</th><th>Delay %</th></tr></thead>
         <tbody id="clientsTable"></tbody>
       </table>
     </div>
@@ -416,7 +387,7 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     <h3 class="section-title">Branch Performance <span class="badge-count" id="branchCount"></span></h3>
     <div class="tablewrap tall">
       <table>
-        <thead><tr><th>Branch</th><th class="num">Total Trips</th><th class="num">On-Time</th><th class="num">On-Time %</th><th class="num">Delay</th><th class="num">Delay %</th><th class="num">Performance</th></tr></thead>
+        <thead><tr><th>#</th><th>Branch</th><th>Total</th><th>On-Time</th><th>Delayed</th><th>On-Time %</th><th>Delay %</th></tr></thead>
         <tbody id="branchesTable"></tbody>
       </table>
     </div>
@@ -427,7 +398,7 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     <h3 class="section-title">Delay Report <span class="badge-count" id="delayCount"></span></h3>
     <div class="tablewrap tall">
       <table>
-        <thead><tr><th>Trip ID</th><th>Vehicle No</th><th>Client</th><th>Branch</th><th>Foreman</th><th>Route</th><th>Delay / Reason</th></tr></thead>
+        <thead><tr><th>#</th><th>Trip ID</th><th>Vehicle No</th><th>Client</th><th>Branch</th><th>Foreman</th><th>Route</th><th>Delay / Reason</th></tr></thead>
         <tbody id="delaysTable"></tbody>
       </table>
     </div>
@@ -438,7 +409,7 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     <h3 class="section-title">Route Performance <span class="badge-count" id="routeCount"></span></h3>
     <div class="tablewrap tall">
       <table>
-        <thead><tr><th>Route</th><th class="num">Total Trips</th><th class="num">On-Time</th><th class="num">On-Time %</th><th class="num">Delay</th><th class="num">Delay %</th><th class="num">Performance</th></tr></thead>
+        <thead><tr><th>#</th><th>Route</th><th>Total</th><th>On-Time</th><th>Delayed</th><th>On-Time %</th><th>Delay %</th></tr></thead>
         <tbody id="routesTable"></tbody>
       </table>
     </div>
@@ -449,7 +420,7 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     <h3 class="section-title">Vehicle Utilisation <span class="badge-count" id="vehicleCount"></span></h3>
     <div class="tablewrap tall">
       <table>
-        <thead><tr><th>Vehicle Number</th><th class="num">Total Trips</th><th class="num">On-Time</th><th class="num">On-Time %</th><th class="num">Delay</th><th class="num">Delay %</th><th class="num">Performance</th></tr></thead>
+        <thead><tr><th>#</th><th>Vehicle No</th><th>Total</th><th>On-Time</th><th>Delayed</th><th>On-Time %</th><th>Delay %</th></tr></thead>
         <tbody id="utilisationTable"></tbody>
       </table>
     </div>
@@ -628,35 +599,19 @@ function groupStats(rows, key){
   }));
 }
 
-function renderPerfRows(items, emptyMsg, cols = 6){
+function renderCleanRows(items, emptyMsg){
   if(!items.length){
-    return `<tr><td colspan="${cols}" style="text-align:center;color:#64748b;padding:18px">${emptyMsg}</td></tr>`;
+    return `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px">${emptyMsg}</td></tr>`;
   }
-  return items.map(x => `
+  return items.map((x, i) => `
     <tr>
+      <td>${i + 1}</td>
       <td><b>${esc(x.name)}</b></td>
-      <td class="num c-blue">${x.total}</td>
-      <td class="num c-ok">${x.onTime}</td>
-      <td class="num c-late">${x.delayed}</td>
-      <td class="num c-late">${x.delayPct}%</td>
-      <td class="num"><span class="pill ${x.perf >= 80 ? 'ok' : 'late'}">${x.perf}%</span></td>
-    </tr>
-  `).join('');
-}
-
-function renderFullTabRows(items, emptyMsg){
-  if(!items.length){
-    return `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px">${emptyMsg}</td></tr>`;
-  }
-  return items.map(x => `
-    <tr>
-      <td><b>${esc(x.name)}</b></td>
-      <td class="num c-blue">${x.total}</td>
-      <td class="num c-ok">${x.onTime}</td>
-      <td class="num c-ok">${x.perf}%</td>
-      <td class="num c-late">${x.delayed}</td>
-      <td class="num c-late">${x.delayPct}%</td>
-      <td class="num"><span class="pill ${x.perf >= 80 ? 'ok' : 'late'}">${x.perf}%</span></td>
+      <td>${x.total}</td>
+      <td><span class="pill pill-green">${x.onTime}</span></td>
+      <td><span class="pill pill-red">${x.delayed}</span></td>
+      <td style="font-weight:700;color:#0f7651">${x.perf}%</td>
+      <td style="font-weight:600;color:#475569">${x.delayPct}%</td>
     </tr>
   `).join('');
 }
@@ -672,88 +627,67 @@ function render(){
   // Box 1: Overall Performance Table
   $('overallTable').innerHTML = total ? `
     <tr>
-      <td class="num c-blue" style="font-size:14px">${total}</td>
-      <td class="num c-ok" style="font-size:14px">${onTime}</td>
-      <td class="num c-ok">${overallPerf}%</td>
-      <td class="num c-late" style="font-size:14px">${delayed}</td>
-      <td class="num c-late">${overallDelayPct}%</td>
-      <td class="num"><span class="pill ${overallPerf >= 80 ? 'ok' : 'late'}">${overallPerf}%</span></td>
+      <td>1</td>
+      <td><b>Total Trips</b></td>
+      <td><span class="pill pill-blue">${total}</span></td>
+      <td style="font-weight:700">100%</td>
     </tr>
-  ` : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px">Upload Excel file to view Overall Performance</td></tr>`;
+    <tr>
+      <td>2</td>
+      <td><b>On-Time Trips</b></td>
+      <td><span class="pill pill-green">${onTime}</span></td>
+      <td style="font-weight:700;color:#0f7651">${overallPerf}%</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><b>Delayed Trips</b></td>
+      <td><span class="pill pill-red">${delayed}</span></td>
+      <td style="font-weight:700;color:#dc2626">${overallDelayPct}%</td>
+    </tr>
+  ` : `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:22px">Upload Excel file to view Overall Performance</td></tr>`;
 
   const clients = groupStats(allRows, 'client').sort((a,b) => b.total - a.total);
   const branches = groupStats(allRows, 'branch').sort((a,b) => b.total - a.total);
   const foremen = groupStats(allRows, 'foreman').sort((a,b) => b.total - a.total);
-  const vehicles = groupStats(allRows, 'vehicle');
-  const routes = groupStats(allRows, 'route');
+  const routes = groupStats(allRows, 'route').sort((a,b) => b.total - a.total);
+  const vehicles = groupStats(allRows, 'vehicle').sort((a,b) => b.total - a.total);
 
-  // Box 2: Client Wise Table
+  // Box 2, 3, 4 on Dashboard
   $('dashClientCount').textContent = clients.length ? `${clients.length} clients` : '';
-  $('dashClientTable').innerHTML = renderPerfRows(clients, 'No client data');
+  $('dashClientTable').innerHTML = renderCleanRows(clients, 'No client data');
 
-  // Box 3: Branch Wise Table
   $('dashBranchCount').textContent = branches.length ? `${branches.length} branches` : '';
-  $('dashBranchTable').innerHTML = renderPerfRows(branches, 'No branch data');
+  $('dashBranchTable').innerHTML = renderCleanRows(branches, 'No branch data');
 
-  // Box 4: Foreman Performance Table
   $('dashForemanCount').textContent = foremen.length ? `${foremen.length} foremen` : '';
-  $('dashForemanTable').innerHTML = renderPerfRows(foremen, 'No foreman data');
-
-  // Box 5: Top 5 Delay Vehicle Table
-  const top5Vehicles = vehicles.filter(v => v.delayed > 0).sort((a,b) => b.delayed - a.delayed || b.delayPct - a.delayPct).slice(0, 5);
-  $('topVehicleTable').innerHTML = top5Vehicles.map((v, i) => `
-    <tr>
-      <td>${i+1}</td>
-      <td><b>${esc(v.name)}</b></td>
-      <td class="num c-blue">${v.total}</td>
-      <td class="num c-ok">${v.onTime}</td>
-      <td class="num c-late">${v.delayed}</td>
-      <td class="num c-late">${v.delayPct}%</td>
-      <td class="num"><span class="pill ${v.perf >= 80 ? 'ok' : 'late'}">${v.perf}%</span></td>
-    </tr>
-  `).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px">No delayed vehicles</td></tr>';
-
-  // Box 6: Top 3 Delay Route Table
-  const top3Routes = routes.filter(r => r.delayed > 0).sort((a,b) => b.delayed - a.delayed || b.delayPct - a.delayPct).slice(0, 3);
-  $('topRouteTable').innerHTML = top3Routes.map((r, i) => `
-    <tr>
-      <td>${i+1}</td>
-      <td><b>${esc(r.name)}</b></td>
-      <td class="num c-blue">${r.total}</td>
-      <td class="num c-ok">${r.onTime}</td>
-      <td class="num c-late">${r.delayed}</td>
-      <td class="num c-late">${r.delayPct}%</td>
-      <td class="num"><span class="pill ${r.perf >= 80 ? 'ok' : 'late'}">${r.perf}%</span></td>
-    </tr>
-  `).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px">No delayed routes</td></tr>';
+  $('dashForemanTable').innerHTML = renderCleanRows(foremen, 'No foreman data');
 
   // Sidebar Detailed Tabs
   $('clientCount').textContent = `(${clients.length} clients)`;
-  $('clientsTable').innerHTML = renderFullTabRows(clients, 'No data uploaded');
+  $('clientsTable').innerHTML = renderCleanRows(clients, 'No data uploaded');
 
   $('branchCount').textContent = `(${branches.length} branches)`;
-  $('branchesTable').innerHTML = renderFullTabRows(branches, 'No data uploaded');
+  $('branchesTable').innerHTML = renderCleanRows(branches, 'No data uploaded');
 
   $('delayCount').textContent = `(${delayedTrips.length} delayed trips)`;
-  $('delaysTable').innerHTML = delayedTrips.slice(0, 1000).map(r => `
+  $('delaysTable').innerHTML = delayedTrips.slice(0, 1000).map((r, i) => `
     <tr>
+      <td>${i + 1}</td>
       <td>${esc(r.tripId || '-')}</td>
       <td><b>${esc(r.vehicle)}</b></td>
       <td>${esc(r.client)}</td>
       <td>${esc(r.branch)}</td>
       <td>${esc(r.foreman)}</td>
       <td>${esc(r.route)}</td>
-      <td><span class="pill late">${esc(r.reason || (r.delay ? r.delay + ' min' : 'Delayed'))}</span></td>
+      <td><span class="pill pill-red">${esc(r.reason || (r.delay ? r.delay + ' min' : 'Delayed'))}</span></td>
     </tr>
-  `).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px">No delayed trips</td></tr>';
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px">No delayed trips</td></tr>';
 
-  const allRoutesSorted = routes.sort((a,b) => b.total - a.total);
-  $('routeCount').textContent = `(${allRoutesSorted.length} routes)`;
-  $('routesTable').innerHTML = renderFullTabRows(allRoutesSorted, 'No data uploaded');
+  $('routeCount').textContent = `(${routes.length} routes)`;
+  $('routesTable').innerHTML = renderCleanRows(routes, 'No data uploaded');
 
-  const allVehiclesSorted = vehicles.sort((a,b) => b.total - a.total);
-  $('vehicleCount').textContent = `(${allVehiclesSorted.length} vehicles)`;
-  $('utilisationTable').innerHTML = renderFullTabRows(allVehiclesSorted, 'No data uploaded');
+  $('vehicleCount').textContent = `(${vehicles.length} vehicles)`;
+  $('utilisationTable').innerHTML = renderCleanRows(vehicles, 'No data uploaded');
 }
 
 function triggerAnim(el){

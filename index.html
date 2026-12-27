@@ -5,20 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fleet Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{
-  --nav:rgba(13,22,43,0.78);
+  --nav:rgba(13,22,43,0.82);
   --blue:#2563eb;
   --cyan:#06b6d4;
   --ink:#17233b;
   --muted:#5c6c84;
-  --line:rgba(255,255,255,0.65);
+  --line:rgba(255,255,255,0.72);
   --glass:rgba(255,255,255,0.62);
-  --glass-strong:rgba(255,255,255,0.78);
-  --shadow:0 12px 32px -12px rgba(23,35,59,0.16), inset 0 1px 0 rgba(255,255,255,0.85);
-  --red:#e5484d;
-  --green:#159a68;
+  --glass-strong:rgba(255,255,255,0.82);
+  --shadow:0 10px 28px -12px rgba(23,35,59,0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+  --red:#c43e35;
+  --green:#0f7651;
 }
 *{box-sizing:border-box}
 body{
@@ -37,7 +36,7 @@ body{
 
 /* Frosted Glass Sidebar */
 .sidebar{
-  width:248px;
+  width:242px;
   background:var(--nav);
   backdrop-filter:blur(22px) saturate(160%);
   -webkit-backdrop-filter:blur(22px) saturate(160%);
@@ -102,10 +101,7 @@ body{
   color:#fff;
   transform:translateX(5px);
 }
-.navitem:hover .ico{
-  transform:scale(1.18) rotate(-4deg);
-  color:#60a5fa;
-}
+.navitem:hover .ico{transform:scale(1.18) rotate(-4deg);color:#60a5fa}
 .navitem:active{transform:translateX(3px) scale(0.96)}
 .navitem.active{
   background:linear-gradient(135deg, rgba(37,99,235,0.88), rgba(6,182,212,0.72));
@@ -133,9 +129,9 @@ body{
 }
 .page-animate{animation:panelReveal 0.36s cubic-bezier(0.22,1,0.36,1)}
 
-.main{flex:1;min-width:0;padding:26px 30px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
-h1{font-size:25px;margin:0;letter-spacing:-0.3px}
+.main{flex:1;min-width:0;padding:24px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:24px;margin:0;letter-spacing:-0.3px}
 .status-msg{font-size:11px;color:var(--green);font-weight:600;margin-top:4px;min-height:15px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
@@ -153,7 +149,88 @@ h1{font-size:25px;margin:0;letter-spacing:-0.3px}
 .primary{background:linear-gradient(135deg,#2563eb,#0284c7);color:white;border-color:rgba(255,255,255,0.28)}
 .danger{background:rgba(255,235,238,0.88);color:#b4232b;border-color:rgba(229,72,77,0.28)}
 
-/* Glass Cards */
+/* Section Wrapper */
+.block{margin-bottom:20px}
+.block-head{
+  font-size:13px;
+  font-weight:800;
+  color:#1e293b;
+  letter-spacing:0.3px;
+  margin:0 0 10px 2px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.block-head span{font-size:11px;font-weight:600;color:var(--muted)}
+
+/* Overall Performance Compact Boxes */
+.overall-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+/* Mini Performance Boxes Grid (Client, Branch, Foreman) */
+.mini-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(185px, 1fr));
+  gap:11px;
+}
+
+/* Glassy Mini Box */
+.mini-box{
+  background:var(--glass);
+  backdrop-filter:blur(16px) saturate(160%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  border-radius:14px;
+  padding:13px 14px;
+  transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, background 0.22s ease;
+}
+.mini-box:hover{
+  transform:translateY(-3px);
+  background:var(--glass-strong);
+  box-shadow:0 14px 26px -12px rgba(37,99,235,0.24), inset 0 1px 0 rgba(255,255,255,0.95);
+}
+.mini-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  margin-bottom:8px;
+}
+.mini-name{
+  font-size:12px;
+  font-weight:800;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mini-val{
+  font-size:24px;
+  font-weight:800;
+  line-height:1.1;
+  color:var(--ink);
+  margin-bottom:6px;
+}
+.mini-sub{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--muted);
+  padding-top:7px;
+  border-top:1px solid rgba(148,163,184,0.22);
+}
+.c-ok{color:var(--green)}
+.c-late{color:var(--red)}
+.c-blue{color:var(--blue)}
+
+/* Glass Table Card */
 .card{
   background:var(--glass);
   backdrop-filter:blur(18px) saturate(160%);
@@ -161,49 +238,55 @@ h1{font-size:25px;margin:0;letter-spacing:-0.3px}
   border:1px solid var(--line);
   box-shadow:var(--shadow);
   border-radius:16px;
-  padding:18px;
+  padding:16px;
   min-width:0;
-  transition:transform 0.24s cubic-bezier(0.22,1,0.36,1), box-shadow 0.24s ease;
 }
-.card:hover{
-  transform:translateY(-2px);
-  box-shadow:0 16px 32px -14px rgba(37,99,235,0.2), inset 0 1px 0 rgba(255,255,255,0.95);
-}
-
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.section-title{font-size:14px;font-weight:800;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
-.chartbox{height:250px;position:relative}
-.tablewrap{overflow:auto;max-height:420px;border-radius:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.section-title{font-size:13.5px;font-weight:800;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.tablewrap{overflow:auto;max-height:400px;border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
 th{
   text-align:left;
   color:#475569;
   background:rgba(241,245,249,0.88);
-  backdrop-filter:blur(8px);
   position:sticky;
   top:0;
   z-index:1;
 }
-td,th{padding:10px 12px;border-bottom:1px solid rgba(203,213,225,0.55)}
+td,th{padding:9px 11px;border-bottom:1px solid rgba(203,213,225,0.55)}
 td{color:#1e293b}
 tbody tr:hover{background:rgba(37,99,235,0.06)}
-.pill{padding:4px 9px;border-radius:20px;font-weight:700;font-size:10px}
-.ok{background:rgba(21,154,104,0.14);color:#0f7651}
-.late{background:rgba(229,72,77,0.14);color:#c43e35}
+
+.pill{padding:3px 8px;border-radius:20px;font-weight:800;font-size:10.5px;white-space:nowrap}
+.ok{background:rgba(21,154,104,0.14);color:var(--green)}
+.late{background:rgba(229,72,77,0.14);color:var(--red)}
+.empty-box{
+  background:var(--glass);
+  border:1px dashed rgba(100,116,139,0.35);
+  border-radius:12px;
+  padding:18px;
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+}
 .hidden{display:none!important}
 
-@media(max-width:900px){
-  .sidebar{width:205px}
-  .main{padding:20px}
+@media(max-width:960px){
+  .sidebar{width:200px}
+  .main{padding:18px}
+  .overall-grid{grid-template-columns:repeat(2,1fr)}
   .grid2{grid-template-columns:1fr}
 }
 @media(max-width:600px){
   .layout{display:block}
-  .sidebar{width:100%;height:auto;position:relative;padding:14px;display:flex;gap:8px;overflow:auto}
-  .brand{min-width:140px;margin:auto 8px}
-  .navitem{white-space:nowrap;margin:0;padding:10px 12px}
+  .sidebar{width:100%;height:auto;position:relative;padding:12px;display:flex;gap:8px;overflow:auto}
+  .brand{min-width:135px;margin:auto 8px}
+  .navitem{white-space:nowrap;margin:0;padding:9px 12px}
   .navitem:hover,.navitem.active{transform:translateY(-2px)}
-  .main{padding:15px}
+  .main{padding:14px}
+  .overall-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .mini-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .mini-val{font-size:20px}
 }
 </style>
 </head>
@@ -232,42 +315,51 @@ tbody tr:hover{background:rgba(37,99,235,0.06)}
     </div>
   </div>
 
-  <!-- MAIN DASHBOARD: Only 5 Boxes -->
+  <!-- MAIN DASHBOARD: No Graphs, Only Compact Number + % Glass Boxes -->
   <section id="dashboard">
-    <div class="grid2">
-      <div class="card">
-        <h3 class="section-title">Client Performance</h3>
-        <div class="chartbox"><canvas id="clientChart"></canvas></div>
-      </div>
-      <div class="card">
-        <h3 class="section-title">Branch Performance</h3>
-        <div class="chartbox"><canvas id="branchChart"></canvas></div>
-      </div>
+    <!-- 1. Overall Performance Boxes -->
+    <div class="block">
+      <div class="block-head">Overall Performance</div>
+      <div class="overall-grid" id="overallBoxes"></div>
     </div>
 
+    <!-- 2. Client Performance Mini Boxes -->
+    <div class="block">
+      <div class="block-head">Client Performance <span id="dashClientCount"></span></div>
+      <div id="clientBoxes"></div>
+    </div>
+
+    <!-- 3. Branch Performance Mini Boxes -->
+    <div class="block">
+      <div class="block-head">Branch Performance <span id="dashBranchCount"></span></div>
+      <div id="branchBoxes"></div>
+    </div>
+
+    <!-- 4. Foreman Performance Mini Boxes -->
+    <div class="block">
+      <div class="block-head">Foreman Performance <span id="dashForemanCount"></span></div>
+      <div id="foremanBoxes"></div>
+    </div>
+
+    <!-- 5. Top 5 Delay Vehicle & Top 3 Delay Route -->
     <div class="grid2">
-      <div class="card">
-        <h3 class="section-title">Foreman Performance</h3>
-        <div class="chartbox"><canvas id="foremanChart"></canvas></div>
-      </div>
       <div class="card">
         <h3 class="section-title">Top 5 Delay Vehicle</h3>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>#</th><th>Vehicle No</th><th>Total Trips</th><th>Delayed</th><th>Delay %</th></tr></thead>
+            <thead><tr><th>#</th><th>Vehicle No</th><th>Total</th><th>Delayed</th><th>Delay %</th></tr></thead>
             <tbody id="topVehicleTable"></tbody>
           </table>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Top 3 Delay Route</h3>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>#</th><th>Route</th><th>Total Trips</th><th>Delayed</th><th>Delay %</th></tr></thead>
-          <tbody id="topRouteTable"></tbody>
-        </table>
+      <div class="card">
+        <h3 class="section-title">Top 3 Delay Route</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>#</th><th>Route</th><th>Total</th><th>Delayed</th><th>Delay %</th></tr></thead>
+            <tbody id="topRouteTable"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -346,7 +438,7 @@ const alias = {
   reason: ['delay reason','reason','remarks','tracking remark','tracking remarks','remark']
 };
 
-let allRows = [], charts = {};
+let allRows = [];
 const $ = id => document.getElementById(id);
 
 function norm(s){ return String(s ?? '').trim().toLowerCase().replace(/[_-]/g,' ').replace(/\s+/g,' '); }
@@ -426,7 +518,6 @@ function keyOf(r){
 $('fileInput').addEventListener('change', async e => {
   const files = [...e.target.files];
   if(!files.length) return;
-  let added = 0, updated = 0;
 
   for(const file of files){
     try{
@@ -443,8 +534,8 @@ $('fileInput').addEventListener('change', async e => {
         for(const r of rows){
           const k = keyOf(r);
           const idx = allRows.findIndex(a => keyOf(a) === k);
-          if(idx >= 0){ allRows[idx] = r; updated++; }
-          else { allRows.push(r); added++; }
+          if(idx >= 0) allRows[idx] = r;
+          else allRows.push(r);
         }
       });
     } catch(err){
@@ -501,65 +592,81 @@ function groupStats(rows, key){
   }));
 }
 
-function makeBarChart(id, items, color){
-  if(charts[id]) charts[id].destroy();
-  charts[id] = new Chart($(id), {
-    type: 'bar',
-    data: {
-      labels: items.map(x => x.name),
-      datasets: [{
-        label: 'On-Time %',
-        data: items.map(x => x.perf),
-        backgroundColor: color,
-        borderRadius: 7,
-        barThickness: 18
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: ctx => {
-              const item = items[ctx.dataIndex];
-              return ` On-Time: ${item.perf}% (${item.onTime}/${item.total} | Delay: ${item.delayed})`;
-            }
-          }
-        }
-      },
-      scales: {
-        x: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.2)' }, ticks: { font: { size: 10 }, callback: v => v + '%' } },
-        y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
-      }
-    }
-  });
+function renderMiniBoxes(containerId, items, emptyText){
+  if(!items.length){
+    $(containerId).innerHTML = `<div class="empty-box">${emptyText}</div>`;
+    return;
+  }
+  $(containerId).innerHTML = `<div class="mini-grid">` + items.map(x => `
+    <div class="mini-box">
+      <div class="mini-top">
+        <div class="mini-name" title="${esc(x.name)}">${esc(x.name)}</div>
+        <span class="pill ${x.perf >= 80 ? 'ok' : 'late'}">${x.perf}%</span>
+      </div>
+      <div class="mini-val">${x.total} <span style="font-size:11px;font-weight:600;color:#64748b">trips</span></div>
+      <div class="mini-sub">
+        <span class="c-ok">On-Time: ${x.onTime}</span>
+        <span class="c-late">Delay: ${x.delayed}</span>
+      </div>
+    </div>
+  `).join('') + `</div>`;
 }
 
 function render(){
+  const total = allRows.length;
+  const delayedTrips = allRows.filter(r => r.isDelayed);
+  const delayed = delayedTrips.length;
+  const onTime = Math.max(0, total - delayed);
+  const overallPerf = pct(onTime, total);
+  const overallDelayPct = pct(delayed, total);
+
+  // 1. Overall Performance Boxes
+  $('overallBoxes').innerHTML = `
+    <div class="mini-box">
+      <div class="mini-top"><div class="mini-name">Total Trips</div><span class="pill ok">100%</span></div>
+      <div class="mini-val c-blue">${total}</div>
+      <div class="mini-sub"><span>All uploaded trips</span></div>
+    </div>
+    <div class="mini-box">
+      <div class="mini-top"><div class="mini-name">On-Time Trips</div><span class="pill ok">${overallPerf}%</span></div>
+      <div class="mini-val c-ok">${onTime}</div>
+      <div class="mini-sub"><span>Out of ${total} trips</span></div>
+    </div>
+    <div class="mini-box">
+      <div class="mini-top"><div class="mini-name">Delayed Trips</div><span class="pill late">${overallDelayPct}%</span></div>
+      <div class="mini-val c-late">${delayed}</div>
+      <div class="mini-sub"><span>Out of ${total} trips</span></div>
+    </div>
+    <div class="mini-box">
+      <div class="mini-top"><div class="mini-name">Overall Perf %</div><span class="pill ${overallPerf >= 80 ? 'ok' : 'late'}">${overallPerf >= 80 ? 'Good' : 'Low'}</span></div>
+      <div class="mini-val ${overallPerf >= 80 ? 'c-ok' : 'c-late'}">${overallPerf}%</div>
+      <div class="mini-sub"><span class="c-ok">OK: ${onTime}</span><span class="c-late">Delay: ${delayed}</span></div>
+    </div>
+  `;
+
   const clients = groupStats(allRows, 'client').sort((a,b) => b.total - a.total);
   const branches = groupStats(allRows, 'branch').sort((a,b) => b.total - a.total);
   const foremen = groupStats(allRows, 'foreman').sort((a,b) => b.total - a.total);
   const vehicles = groupStats(allRows, 'vehicle');
   const routes = groupStats(allRows, 'route');
-  const delayedTrips = allRows.filter(r => r.isDelayed);
 
-  // 1. Client Performance Chart
-  makeBarChart('clientChart', clients.slice(0, 8), '#2563eb');
-  // 2. Branch Performance Chart
-  makeBarChart('branchChart', branches.slice(0, 8), '#0ea5a4');
-  // 3. Foreman Performance Chart
-  makeBarChart('foremanChart', foremen.slice(0, 8), '#7c3aed');
+  // 2, 3, 4. Mini Boxes for Client, Branch, Foreman
+  $('dashClientCount').textContent = clients.length ? `${clients.length} clients` : '';
+  renderMiniBoxes('clientBoxes', clients, 'Upload Excel file to view Client Performance');
 
-  // 4. Top 5 Delay Vehicle
+  $('dashBranchCount').textContent = branches.length ? `${branches.length} branches` : '';
+  renderMiniBoxes('branchBoxes', branches, 'Upload Excel file to view Branch Performance');
+
+  $('dashForemanCount').textContent = foremen.length ? `${foremen.length} foremen` : '';
+  renderMiniBoxes('foremanBoxes', foremen, 'Upload Excel file to view Foreman Performance');
+
+  // 5. Top 5 Delay Vehicle
   const top5Vehicles = vehicles.filter(v => v.delayed > 0).sort((a,b) => b.delayed - a.delayed || b.delayPct - a.delayPct).slice(0, 5);
   $('topVehicleTable').innerHTML = top5Vehicles.map((v, i) =>
     `<tr><td>${i+1}</td><td><b>${esc(v.name)}</b></td><td>${v.total}</td><td><span class="pill late">${v.delayed}</span></td><td>${v.delayPct}%</td></tr>`
   ).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No delayed vehicles</td></tr>';
 
-  // 5. Top 3 Delay Route
+  // 6. Top 3 Delay Route
   const top3Routes = routes.filter(r => r.delayed > 0).sort((a,b) => b.delayed - a.delayed || b.delayPct - a.delayPct).slice(0, 3);
   $('topRouteTable').innerHTML = top3Routes.map((r, i) =>
     `<tr><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td>${r.total}</td><td><span class="pill late">${r.delayed}</span></td><td>${r.delayPct}%</td></tr>`
@@ -568,12 +675,12 @@ function render(){
   // Sidebar Detailed Tabs
   $('clientCount').textContent = `(${clients.length} clients)`;
   $('clientsTable').innerHTML = clients.map(c =>
-    `<tr><td><b>${esc(c.name)}</b></td><td>${c.total}</td><td style="color:#0f7651;font-weight:700">${c.onTime}</td><td style="color:#c43e35;font-weight:700">${c.delayed}</td><td><span class="pill ${c.perf >= 80 ? 'ok' : 'late'}">${c.perf}%</span></td></tr>`
+    `<tr><td><b>${esc(c.name)}</b></td><td>${c.total}</td><td class="c-ok" style="font-weight:700">${c.onTime}</td><td class="c-late" style="font-weight:700">${c.delayed}</td><td><span class="pill ${c.perf >= 80 ? 'ok' : 'late'}">${c.perf}%</span></td></tr>`
   ).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No data uploaded</td></tr>';
 
   $('branchCount').textContent = `(${branches.length} branches)`;
   $('branchesTable').innerHTML = branches.map(b =>
-    `<tr><td><b>${esc(b.name)}</b></td><td>${b.total}</td><td style="color:#0f7651;font-weight:700">${b.onTime}</td><td style="color:#c43e35;font-weight:700">${b.delayed}</td><td><span class="pill ${b.perf >= 80 ? 'ok' : 'late'}">${b.perf}%</span></td></tr>`
+    `<tr><td><b>${esc(b.name)}</b></td><td>${b.total}</td><td class="c-ok" style="font-weight:700">${b.onTime}</td><td class="c-late" style="font-weight:700">${b.delayed}</td><td><span class="pill ${b.perf >= 80 ? 'ok' : 'late'}">${b.perf}%</span></td></tr>`
   ).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No data uploaded</td></tr>';
 
   $('delayCount').textContent = `(${delayedTrips.length} delayed trips)`;
@@ -584,13 +691,13 @@ function render(){
   const allRoutesSorted = routes.sort((a,b) => b.total - a.total);
   $('routeCount').textContent = `(${allRoutesSorted.length} routes)`;
   $('routesTable').innerHTML = allRoutesSorted.map(r =>
-    `<tr><td><b>${esc(r.name)}</b></td><td>${r.total}</td><td style="color:#0f7651;font-weight:700">${r.onTime}</td><td style="color:#c43e35;font-weight:700">${r.delayed}</td><td><span class="pill ${r.perf >= 80 ? 'ok' : 'late'}">${r.perf}%</span></td></tr>`
+    `<tr><td><b>${esc(r.name)}</b></td><td>${r.total}</td><td class="c-ok" style="font-weight:700">${r.onTime}</td><td class="c-late" style="font-weight:700">${r.delayed}</td><td><span class="pill ${r.perf >= 80 ? 'ok' : 'late'}">${r.perf}%</span></td></tr>`
   ).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No data uploaded</td></tr>';
 
   const allVehiclesSorted = vehicles.sort((a,b) => b.total - a.total);
   $('vehicleCount').textContent = `(${allVehiclesSorted.length} vehicles)`;
   $('utilisationTable').innerHTML = allVehiclesSorted.map(v =>
-    `<tr><td><b>${esc(v.name)}</b></td><td>${v.total}</td><td style="color:#0f7651;font-weight:700">${v.onTime}</td><td style="color:#c43e35;font-weight:700">${v.delayed}</td><td><span class="pill ${v.perf >= 80 ? 'ok' : 'late'}">${v.perf}%</span></td></tr>`
+    `<tr><td><b>${esc(v.name)}</b></td><td>${v.total}</td><td class="c-ok" style="font-weight:700">${v.onTime}</td><td class="c-late" style="font-weight:700">${v.delayed}</td><td><span class="pill ${v.perf >= 80 ? 'ok' : 'late'}">${v.perf}%</span></td></tr>`
   ).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No data uploaded</td></tr>';
 }
 
